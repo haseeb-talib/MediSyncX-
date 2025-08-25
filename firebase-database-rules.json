@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    
+    "staff": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    
+    "expenses": {
+      ".read": "auth != null", 
+      ".write": "auth != null"
+    },
+    
+    "patients": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    
+    "appointments": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    
+    "labTests": {
+      ".read": "auth != null",
+      ".write": "auth != null"  
+    },
+    
+    "bloodBank": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
