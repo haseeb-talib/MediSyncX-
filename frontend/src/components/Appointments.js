@@ -18,6 +18,7 @@ function Appointments() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
   const [newAppointment, setNewAppointment] = useState({
     time: '',
     patient: '',
@@ -38,7 +39,7 @@ function Appointments() {
 
   useEffect(() => {
     applyFilters();
-  }, [appointments, searchTerm]);
+  }, [appointments, searchTerm, showHistory]);
 
   const loadAppointments = async () => {
     setLoading(true);
@@ -119,9 +120,25 @@ function Appointments() {
       );
     }
 
-    // Filter for today's appointments
+    // Filter based on view mode
     const today = new Date().toISOString().split('T')[0];
-    filtered = filtered.filter(appointment => appointment.date === today);
+    
+    if (showHistory) {
+      // Show all appointments from previous days (before today)
+      filtered = filtered.filter(appointment => {
+        const appointmentDate = appointment.date;
+        return appointmentDate && appointmentDate < today;
+      });
+      
+      // Sort by date descending (most recent first)
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+    } else {
+      // Show only today's appointments
+      filtered = filtered.filter(appointment => appointment.date === today);
+      
+      // Sort by time for today's appointments
+      filtered.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    }
 
     setFilteredAppointments(filtered);
   };
@@ -246,13 +263,47 @@ function Appointments() {
   return (
     <div className="appointments-page">
       <div className="appointments-header">
-        <h1 className="appointments-title">Appointments</h1>
-        <button 
-          className="new-appointment-btn"
-          onClick={() => setShowAddModal(true)}
-        >
-          New Appointment
-        </button>
+        <h1 className="appointments-title">
+          {showHistory ? 'Appointments History' : 'Today\'s Appointments'}
+        </h1>
+        <div className="header-buttons">
+          <button 
+            className={`history-btn ${showHistory ? 'active' : ''}`}
+            onClick={() => setShowHistory(!showHistory)}
+          >
+            {showHistory ? (
+              <>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/>
+                  <polyline points="12,6 12,12 16,14" stroke="currentColor" strokeWidth="2"/>
+                </svg>
+                Today's Appointments
+              </>
+            ) : (
+              <>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3Z" stroke="currentColor" strokeWidth="2"/>
+                  <path d="M8 2V6" stroke="currentColor" strokeWidth="2"/>
+                  <path d="M16 2V6" stroke="currentColor" strokeWidth="2"/>
+                  <path d="M2 10H22" stroke="currentColor" strokeWidth="2"/>
+                </svg>
+                Appointments History
+              </>
+            )}
+          </button>
+          {!showHistory && (
+            <button 
+              className="new-appointment-btn"
+              onClick={() => setShowAddModal(true)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" strokeWidth="2"/>
+                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" strokeWidth="2"/>
+              </svg>
+              New Appointment
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="appointments-search">
@@ -275,7 +326,7 @@ function Appointments() {
 
       <div className="appointments-content">
         <div className="appointments-section">
-          <h2 className="section-title">Today's Appointments</h2>
+          <h2 className="section-title">{showHistory ? 'Appointments History' : 'Today\'s Appointments'}</h2>
           
           <div className="appointments-table-container">
             <table className="appointments-table">
@@ -298,7 +349,9 @@ function Appointments() {
                   </tr>
                 ) : filteredAppointments.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="no-data-cell">No appointments found for today</td>
+                    <td colSpan="7" className="no-data-cell">
+                      {showHistory ? 'No appointment history found' : 'No appointments found for today'}
+                    </td>
                   </tr>
                 ) : (
                   filteredAppointments.map((appointment) => (
@@ -368,7 +421,10 @@ function Appointments() {
 
         <div className="appointments-pagination">
           <span className="pagination-info">
-            Showing {filteredAppointments.length} of {appointments.filter(apt => apt.date === new Date().toISOString().split('T')[0]).length} appointments
+            Showing {filteredAppointments.length} of {showHistory ? 
+              appointments.filter(apt => apt.date < new Date().toISOString().split('T')[0]).length : 
+              appointments.filter(apt => apt.date === new Date().toISOString().split('T')[0]).length
+            } appointments
           </span>
           <div className="pagination-controls">
             <button className="pagination-btn" disabled>Previous</button>

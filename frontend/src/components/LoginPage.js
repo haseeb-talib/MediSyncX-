@@ -14,7 +14,11 @@ function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showVerificationCode, setShowVerificationCode] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
 
   const { login, forgotPassword, isAuthenticated, loading } = useAuth();
@@ -118,14 +122,97 @@ function LoginPage() {
     }
 
     setIsLoading(true);
-    const result = await forgotPassword(forgotEmail);
-    setMessage(result.message);
-    setIsLoading(false);
+    setMessage('Sending verification code...');
     
-    if (result.success) {
-      setShowForgotPassword(false);
-      setForgotEmail('');
+    try {
+      // Call API to send 6-digit code
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setMessage('✅ Verification code sent to your email!');
+        setShowForgotPassword(false);
+        setShowVerificationCode(true);
+      } else {
+        setMessage(result.message || 'Failed to send verification code');
+      }
+    } catch (error) {
+      setMessage('Error sending verification code. Please try again.');
+      console.error('Forgot password error:', error);
     }
+    
+    setIsLoading(false);
+  };
+
+  const handleVerifyCode = async (e) => {
+    e.preventDefault();
+    
+    if (!verificationCode || verificationCode.length !== 6) {
+      setMessage('Please enter a 6-digit verification code');
+      return;
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+      setMessage('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage('Passwords do not match');
+      return;
+    }
+
+    setIsLoading(true);
+    setMessage('Verifying code and resetting password...');
+    
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/verify-reset-code`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          email: forgotEmail, 
+          code: verificationCode,
+          newPassword: newPassword
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setMessage('✅ Password reset successful! You can now login.');
+        setShowVerificationCode(false);
+        setForgotEmail('');
+        setVerificationCode('');
+        setNewPassword('');
+        setConfirmPassword('');
+      } else {
+        setMessage(result.message || 'Invalid verification code');
+      }
+    } catch (error) {
+      setMessage('Error verifying code. Please try again.');
+      console.error('Verify code error:', error);
+    }
+    
+    setIsLoading(false);
+  };
+
+  const handleBackToLogin = () => {
+    setShowForgotPassword(false);
+    setShowVerificationCode(false);
+    setForgotEmail('');
+    setVerificationCode('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setMessage('');
   };
 
 
@@ -225,6 +312,96 @@ function LoginPage() {
               {isLoading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
+        ) : showVerificationCode ? (
+          <form onSubmit={handleVerifyCode} className="login-form">
+            <div className="form-group">
+              <label htmlFor="verification-code">6-Digit Verification Code</label>
+              <div className="input-container">
+                <input
+                  type="text"
+                  id="verification-code"
+                  value={verificationCode}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    setVerificationCode(value);
+                  }}
+                  placeholder="Enter 6-digit code"
+                  disabled={isLoading}
+                  maxLength="6"
+                  style={{ textAlign: 'center', fontSize: '18px', letterSpacing: '8px' }}
+                />
+                <div className="input-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="11" width="18" height="10" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
+                    <circle cx="12" cy="16" r="1" fill="currentColor"/>
+                    <path d="M7 11V7C7 4.79086 8.79086 3 11 3H13C15.2091 3 17 4.79086 17 7V11" stroke="currentColor" strokeWidth="2"/>
+                  </svg>
+                </div>
+              </div>
+              <small style={{ color: '#666', fontSize: '12px', marginTop: '5px' }}>
+                Code sent to {forgotEmail}
+              </small>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="new-password">New Password</label>
+              <div className="input-container">
+                <input
+                  type="password"
+                  id="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new password"
+                  disabled={isLoading}
+                />
+                <div className="input-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="11" width="18" height="10" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
+                    <circle cx="12" cy="16" r="1" fill="currentColor"/>
+                    <path d="M7 11V7C7 4.79086 8.79086 3 11 3H13C15.2091 3 17 4.79086 17 7V11" stroke="currentColor" strokeWidth="2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="confirm-password">Confirm New Password</label>
+              <div className="input-container">
+                <input
+                  type="password"
+                  id="confirm-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  disabled={isLoading}
+                />
+                <div className="input-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="11" width="18" height="10" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
+                    <circle cx="12" cy="16" r="1" fill="currentColor"/>
+                    <path d="M7 11V7C7 4.79086 8.79086 3 11 3H13C15.2091 3 17 4.79086 17 7V11" stroke="currentColor" strokeWidth="2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="signin-button"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Verifying...' : 'Reset Password'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleBackToLogin}
+              className="link-button back-to-login"
+              disabled={isLoading}
+            >
+              Back to Sign In
+            </button>
+          </form>
         ) : (
           <form onSubmit={handleForgotPassword} className="login-form">
             <div className="form-group">
@@ -252,12 +429,12 @@ function LoginPage() {
               className="signin-button"
               disabled={isLoading}
             >
-              {isLoading ? 'Sending...' : 'Send Reset Link'}
+              {isLoading ? 'Sending...' : 'Send Verification Code'}
             </button>
 
             <button
               type="button"
-              onClick={() => setShowForgotPassword(false)}
+              onClick={handleBackToLogin}
               className="link-button back-to-login"
               disabled={isLoading}
             >

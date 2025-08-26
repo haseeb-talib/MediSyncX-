@@ -23,7 +23,46 @@
   letter-spacing: -0.025em;
 }
 
+.header-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.history-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-btn:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.history-btn.active {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+.history-btn.active:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
 .new-appointment-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: #6366f1;
   color: white;
   border: none;
