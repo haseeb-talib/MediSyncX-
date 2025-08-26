@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 
 // Email configuration for medisyncx@gmail.com
 const createTransporter = () => {
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: 'medisyncx@gmail.com',

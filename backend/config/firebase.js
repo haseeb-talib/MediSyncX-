@@ -4,8 +4,16 @@ const path = require("path");
 // Check if Firebase Admin is already initialized
 if (!admin.apps.length) {
   try {
+    // Check if service account file exists first
+    const fs = require('fs');
+    const serviceAccountPath = path.join(__dirname, "serviceAccountKey.json");
+    
+    if (!fs.existsSync(serviceAccountPath)) {
+      throw new Error('serviceAccountKey.json not found');
+    }
+    
     // Import service account key JSON
-    const serviceAccount = require(path.join(__dirname, "serviceAccountKey.json"));
+    const serviceAccount = require(serviceAccountPath);
     
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount),
@@ -17,11 +25,7 @@ if (!admin.apps.length) {
   } catch (error) {
     console.error('❌ Firebase Admin initialization error:', error.message);
     console.log('📋 Make sure serviceAccountKey.json exists in backend/config/ directory');
-    
-    // Create a mock Firebase app for development without crashing
-    if (error.code === 'MODULE_NOT_FOUND') {
-      console.log('🔧 Running without Firebase Admin SDK - some features may not work');
-    }
+    console.log('🔧 Running without Firebase Admin SDK - some features may not work');
   }
 } else {
   console.log('ℹ️  Firebase Admin already initialized');

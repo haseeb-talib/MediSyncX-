@@ -15,6 +15,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [showVerificationCode, setShowVerificationCode] = useState(false);
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -159,41 +160,28 @@ function LoginPage() {
       return;
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      setMessage('Password must be at least 6 characters long');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setMessage('Passwords do not match');
-      return;
-    }
-
     setIsLoading(true);
-    setMessage('Verifying code and resetting password...');
+    setMessage('Verifying code...');
     
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/verify-reset-code`, {
+      // First verify the code
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/verify-code`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
           email: forgotEmail, 
-          code: verificationCode,
-          newPassword: newPassword
+          code: verificationCode
         }),
       });
 
       const result = await response.json();
       
       if (result.success) {
-        setMessage('✅ Password reset successful! You can now login.');
-        setShowVerificationCode(false);
-        setForgotEmail('');
-        setVerificationCode('');
-        setNewPassword('');
-        setConfirmPassword('');
+        setMessage('✅ Code verified! Now set your new password.');
+        // Move to password reset step (you could add a new state for this)
+        setShowPasswordReset(true);
       } else {
         setMessage(result.message || 'Invalid verification code');
       }
@@ -205,9 +193,64 @@ function LoginPage() {
     setIsLoading(false);
   };
 
+  const handlePasswordReset = async (e) => {
+    e.preventDefault();
+    
+    if (!newPassword || newPassword.length < 6) {
+      setMessage('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage('Passwords do not match');
+      return;
+    }
+
+    setIsLoading(true);
+    setMessage('Resetting password...');
+    
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          email: forgotEmail, 
+          newPassword: newPassword
+        }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        setMessage('✅ Password reset successful! You can now login.');
+        // Reset all states and go back to login form
+        setTimeout(() => {
+          setShowPasswordReset(false);
+          setShowVerificationCode(false);
+          setShowForgotPassword(false);
+          setForgotEmail('');
+          setVerificationCode('');
+          setNewPassword('');
+          setConfirmPassword('');
+          setMessage('');
+        }, 2000);
+      } else {
+        setMessage(result.message || 'Failed to reset password');
+      }
+    } catch (error) {
+      setMessage('Error resetting password. Please try again.');
+      console.error('Password reset error:', error);
+    }
+    
+    setIsLoading(false);
+  };
+
   const handleBackToLogin = () => {
     setShowForgotPassword(false);
     setShowVerificationCode(false);
+    setShowPasswordReset(false);
     setForgotEmail('');
     setVerificationCode('');
     setNewPassword('');
@@ -343,6 +386,25 @@ function LoginPage() {
               </small>
             </div>
 
+            <button
+              type="submit"
+              className="signin-button"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Verifying...' : 'Verify Code'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleBackToLogin}
+              className="link-button back-to-login"
+              disabled={isLoading}
+            >
+              Back to Sign In
+            </button>
+          </form>
+        ) : showPasswordReset ? (
+          <form onSubmit={handlePasswordReset} className="login-form">
             <div className="form-group">
               <label htmlFor="new-password">New Password</label>
               <div className="input-container">
@@ -390,7 +452,7 @@ function LoginPage() {
               className="signin-button"
               disabled={isLoading}
             >
-              {isLoading ? 'Verifying...' : 'Reset Password'}
+              {isLoading ? 'Resetting...' : 'Reset Password'}
             </button>
 
             <button
