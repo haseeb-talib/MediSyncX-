@@ -2,29 +2,29 @@
 // This controller handles all dashboard-related data aggregation and statistics
 
 // Mock data for demonstration (in real app, this would come from database)
-const mockData = {
-  patients: [
-    { id: 1, name: 'John Doe', status: 'active' },
-    { id: 2, name: 'Jane Smith', status: 'active' },
-    { id: 3, name: 'Bob Johnson', status: 'inactive' }
-  ],
-  appointments: [
-    { id: 1, patientId: 1, date: '2024-01-15', status: 'scheduled' },
-    { id: 2, patientId: 2, date: '2024-01-16', status: 'completed' },
-    { id: 3, patientId: 3, date: '2024-01-17', status: 'scheduled' }
-  ],
-  labTests: [
-    { id: 1, patientId: 1, testType: 'Blood Test', status: 'completed' },
-    { id: 2, patientId: 2, testType: 'Urine Test', status: 'pending' },
-    { id: 3, patientId: 1, testType: 'X-Ray', status: 'completed' }
-  ],
-  bloodBank: [
-    { id: 1, bloodType: 'A+', units: 15, status: 'available' },
-    { id: 2, bloodType: 'B+', units: 8, status: 'available' },
-    { id: 3, bloodType: 'O+', units: 25, status: 'available' },
-    { id: 4, bloodType: 'AB+', units: 5, status: 'available' }
-  ]
-};
+// const mockData = {
+//   patients: [
+//     { id: 1, name: 'Malaika', status: 'active' },
+//     { id: 2, name: 'Haseeb', status: 'active' },
+//     { id: 3, name: 'Taseen', status: 'inactive' }
+//   ],
+//   appointments: [
+//     { id: 1, patientId: 1, date: '2024-01-15', status: 'scheduled' },
+//     { id: 2, patientId: 2, date: '2024-01-16', status: 'completed' },
+//     { id: 3, patientId: 3, date: '2024-01-17', status: 'scheduled' }
+//   ],
+//   labTests: [
+//     { id: 1, patientId: 1, testType: 'Blood Test', status: 'completed' },
+//     { id: 2, patientId: 2, testType: 'Urine Test', status: 'pending' },
+//     { id: 3, patientId: 1, testType: 'X-Ray', status: 'completed' }
+//   ],
+//   bloodBank: [
+//     { id: 1, bloodType: 'A+', units: 15, status: 'available' },
+//     { id: 2, bloodType: 'B+', units: 8, status: 'available' },
+//     { id: 3, bloodType: 'O+', units: 25, status: 'available' },
+//     { id: 4, bloodType: 'AB+', units: 5, status: 'available' }
+//   ]
+// };
 
 // Get total patients count
 const getTotalPatients = async (req, res) => {

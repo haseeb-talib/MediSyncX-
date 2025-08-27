@@ -180,7 +180,8 @@ function LoginPage() {
       
       if (result.success) {
         setMessage('✅ Code verified! Now set your new password.');
-        // Move to password reset step (you could add a new state for this)
+        // Move to password reset step
+        setShowVerificationCode(false);
         setShowPasswordReset(true);
       } else {
         setMessage(result.message || 'Invalid verification code');
@@ -224,7 +225,9 @@ function LoginPage() {
       const result = await response.json();
       
       if (result.success) {
-        setMessage('✅ Password reset successful! You can now login.');
+        setMessage('✅ Password reset successful! Please login with your new password.');
+        // Clear any cached form data
+        setFormData({ email: forgotEmail, password: '' });
         // Reset all states and go back to login form
         setTimeout(() => {
           setShowPasswordReset(false);
@@ -234,7 +237,7 @@ function LoginPage() {
           setVerificationCode('');
           setNewPassword('');
           setConfirmPassword('');
-          setMessage('');
+          setMessage('Please login with your new password.');
         }, 2000);
       } else {
         setMessage(result.message || 'Failed to reset password');
@@ -513,7 +516,7 @@ function LoginPage() {
         )}
 
         <div className="footer">
-          <p>© 2023 {hospitalName}. All rights reserved.</p>
+          <p>© 2025 {hospitalName}. All rights reserved.</p>
         </div>
       </div>
     </div>

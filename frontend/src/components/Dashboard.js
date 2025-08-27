@@ -82,6 +82,7 @@ function Dashboard() {
         bloodBank: bloodBankResult.success ? bloodBankResult.count : 0
       });
     } catch (error) {
+      
       console.error('Error loading dashboard data:', error);
       // Set default values if there's an error
       setDashboardStats({

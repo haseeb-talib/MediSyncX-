@@ -342,6 +342,9 @@ const resetPassword = async (req, res) => {
         await admin.auth().updateUser(userRecord.uid, {
           password: newPassword
         });
+        
+        // Revoke all refresh tokens to force re-login with new password
+        await admin.auth().revokeRefreshTokens(userRecord.uid);
       } else {
         console.log('Password reset skipped - Firebase not configured');
       }
@@ -351,7 +354,7 @@ const resetPassword = async (req, res) => {
 
       res.json({
         success: true,
-        message: 'Password reset successfully. You can now login with your new password.'
+        message: 'Password reset successfully. Please login with your new password.'
       });
 
     } catch (authError) {
