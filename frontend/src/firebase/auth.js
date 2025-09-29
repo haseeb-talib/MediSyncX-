@@ -96,7 +96,9 @@ import {
   
   export const signInUser = async (email, password) => {
     try {
+      console.log('🔐 Attempting Firebase sign-in for:', email);
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      console.log('✅ Firebase sign-in successful');
       return {
         success: true,
         user: {
@@ -109,13 +111,13 @@ import {
         message: 'Login successful'
       };
     } catch (error) {
-      console.error('Sign in error:', error);
+      console.error('❌ Sign in error:', error);
       let errorMessage = 'Login failed';
       
       if (error.code === 'auth/user-not-found') {
         errorMessage = 'No account found with this email';
       } else if (error.code === 'auth/wrong-password') {
-        errorMessage = 'Incorrect password';
+        errorMessage = 'Incorrect password. If you recently reset your password, please wait a moment and try again.';
       } else if (error.code === 'auth/invalid-email') {
         errorMessage = 'Invalid email address';
       } else if (error.code === 'auth/too-many-requests') {
@@ -123,7 +125,7 @@ import {
       } else if (error.code === 'auth/user-disabled') {
         errorMessage = 'This account has been disabled';
       } else if (error.code === 'auth/invalid-credential') {
-        errorMessage = 'Invalid email or password';
+        errorMessage = 'Invalid email or password. If you recently reset your password, please wait a moment and try again.';
       }
       
       return {

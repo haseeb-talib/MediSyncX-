@@ -116,7 +116,7 @@ function Dashboard() {
     { id: 'bloodbank', label: 'Blood Bank', icon: 'bloodbank' },
     { id: 'staff', label: 'Staff', icon: 'staff', category: 'management' },
     { id: 'accounts', label: 'Accounts', icon: 'accounts', category: 'management' },
-    { id: 'settings', label: 'Settings', icon: 'settings', category: 'management' }
+    // { id: 'settings', label: 'Settings', icon: 'settings', category: 'management' }
   ];
 
   const renderIcon = (iconType) => {

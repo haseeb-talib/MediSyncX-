@@ -171,6 +171,9 @@ function Staff() {
         if (newStaff.category === 'admin') passwordInputId = 'adminPassword';
         if (newStaff.category === 'technician') passwordInputId = 'technicianPassword';
         if (newStaff.category === 'receptionist') passwordInputId = 'receptionistPassword';
+         if (newStaff.category === 'nurse') passwordInputId = 'nursePassword';
+        
+        
 
         console.log('🔍 Looking for password input:', passwordInputId, 'for category:', newStaff.category);
         
@@ -202,6 +205,7 @@ function Staff() {
         staffData.isDoctor = newStaff.category === 'doctor';
         staffData.isTechnician = newStaff.category === 'technician';
         staffData.isReceptionist = newStaff.category === 'receptionist';
+        staffData.isNurse = newStaff.category === 'nurse';
       }
       
       console.log('💾 Saving staff record to database...');
@@ -621,8 +625,8 @@ function Staff() {
                     <input
                       type="password"
                       id="adminPassword"
-                      placeholder="Minimum 6 characters"
-                      minLength="6"
+                      placeholder="Minimum 8 characters"
+                      minLength="8"
                       required
                     />
                   </div>
@@ -633,8 +637,8 @@ function Staff() {
                     <input
                       type="password"
                       id="staffPassword"
-                      placeholder="Minimum 6 characters"
-                      minLength="6"
+                      placeholder="Minimum 8 characters"
+                      minLength="8"
                       required
                     />
                   </div>
@@ -645,8 +649,8 @@ function Staff() {
                     <input
                       type="password"
                       id="technicianPassword"
-                      placeholder="Minimum 6 characters"
-                      minLength="6"
+                      placeholder="Minimum 8 characters"
+                      minLength="8"
                       required
                     />
                   </div>
@@ -657,8 +661,8 @@ function Staff() {
                     <input
                       type="password"
                       id="receptionistPassword"
-                      placeholder="Minimum 6 characters"
-                      minLength="6"
+                      placeholder="Minimum 8 characters"
+                      minLength="8"
                       required
                     />
                   </div>

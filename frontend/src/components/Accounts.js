@@ -653,17 +653,18 @@ function Accounts({ restrictToMySalary = false }) {
                            </select>
                          </>
                        ) : (
-                         <select
+                         <input
+                         
                            id="vendor"
                            value={newExpense.vendor}
                            onChange={(e) => setNewExpense(prev => ({ ...prev, vendor: e.target.value }))}
                            required
                          >
-                           <option value="">SELECT ANY ONE OPTION</option>
+                           {/* <option value=""></option>
                            {staff.map(s => (
                              <option key={s.id} value={s.name}>{s.name}</option>
-                           ))}
-                         </select>
+                           ))} */}
+                         </input>
                        )}
                      </>
                    )}

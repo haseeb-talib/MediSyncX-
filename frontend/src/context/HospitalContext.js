@@ -12,7 +12,7 @@ export const useHospital = () => {
 };
 
 export const HospitalProvider = ({ children }) => {
-  const [hospitalName, setHospitalName] = useState('MediSyncX');
+  const [hospitalName, setHospitalName] = useState('MncX');
   const [loading, setLoading] = useState(true);
 
   // Load hospital settings from Firebase
